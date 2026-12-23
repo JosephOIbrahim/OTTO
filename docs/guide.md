@@ -56,7 +56,7 @@ If pip complains: run `python -m pip install --upgrade pip` and try again.
 
 ---
 
-### Mile 4 of 5 — Give OTTO your Claude API key (one time)
+### Mile 4 of 5 — Give OTTO your Claude API key (in each new terminal)
 
 Get a key at https://console.anthropic.com/settings/keys
 
@@ -180,7 +180,7 @@ $env:OTTO_DETECTOR_MODEL = "claude-sonnet-4-5-20250929"   # rollback example
 ## How It Works
 
 - **Input:** WhatsApp Cloud API webhooks via FastAPI (`watcher.py`)
-- **Detection:** Claude Opus 4.7 extracts commitments. Set `OTTO_DETECTOR_MODEL=claude-sonnet-4-6` for now: Opus 4.7 rejects the `temperature=0.0` that OTTO sends. The model reads — nuance on "I'll try" vs "I will" drives confidence and nudge timing
+- **Detection:** Claude Opus 4.7 extracts commitments. Run `export OTTO_DETECTOR_MODEL=claude-sonnet-4-6` for now (in PowerShell, `$env:OTTO_DETECTOR_MODEL = "claude-sonnet-4-6"`): Opus 4.7 rejects the `temperature=0.0` that OTTO sends. The model reads — nuance on "I'll try" vs "I will" drives confidence and nudge timing
 - **Storage:** SQLite WAL (`~/.otto/commitments.db`), shared connection pool (`db.py`), optional Fernet field encryption (`crypto.py`), which the command line and the server don't turn on yet, so text is stored unencrypted
 - **Follow-up:** Deterministic SHA256 template selection, 24h cooldown, zero LLM cost on the hot path
 - **Routing:** PRISM signals (regex banks) -> NEXUS 5-phase router -> 4 modes -> Constitutional Gate
@@ -196,7 +196,7 @@ $env:OTTO_DETECTOR_MODEL = "claude-sonnet-4-5-20250929"   # rollback example
 4. **Rest Is Productive** — can grant permission to stop
 5. **One At A Time** — when overwhelmed, reduce to ONE choice
 6. **Dignity Always** — no clinical labels, no "ADHD mode"
-7. **Privacy Is Sovereignty** — commitments stay on your computer, with no cloud sync. WhatsApp messages are sent to Anthropic for detection
+7. **Privacy Is Sovereignty** — commitments stay on your computer, with no cloud sync. If you add WhatsApp sending keys, reminder text is sent to Meta. WhatsApp messages are sent to Anthropic for detection
 
 ## Tests
 

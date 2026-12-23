@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-# It remembers what you said you'd do.
+# A commitment tracker that remembers for you.
 
-OTTO keeps your commitments and checks in when one slips, without judgment.
+OTTO keeps what you said you'd do and checks in when something slips, without judgment.
 
 <br>
 
@@ -58,7 +58,7 @@ otto add "Send Sam the deck"
 otto list
 ```
 
-If you see it in the list, **you're done.** You don't need an API key for this.
+If you see it in the list, **you're done.** You don't need an API key for this. `pip` calls this version 5.0.0b1, which is expected.
 
 <br>
 
@@ -126,7 +126,11 @@ Keep the last line. The default model, Opus 4.7, rejects a setting that OTTO sen
 otto watch --schedule
 ```
 
-Reminders show up in the terminal. To get them in WhatsApp, also set `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`.
+**3.** In your Meta app, point the webhook at `https://your-address/webhook/whatsapp`, use the same verify token, and subscribe to messages.
+
+<br>
+
+**Reminders show up in the terminal only.** Sending them through WhatsApp doesn't work yet, because OTTO has no phone number to send to.
 
 <img src="assets/readme/section-4.svg" alt="Section 4 of 5" width="100%" height="80">
 
@@ -136,7 +140,7 @@ Reminders show up in the terminal. To get them in WhatsApp, also set `WHATSAPP_P
 |:---|:---|
 | **Your commitments** | `~/.otto/commitments.db` on your computer, not encrypted |
 | **WhatsApp messages** | To Anthropic, to look for a commitment |
-| **Commitments you type in** | Nowhere else |
+| **Commitments you type in** | Nowhere else, unless you add WhatsApp sending keys. Then reminder text goes to Meta |
 
 <br>
 
