@@ -1,202 +1,162 @@
-# OTTO
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/wordmark-dark.svg">
+    <img src="assets/readme/wordmark.svg" alt="OTTO" width="222">
+  </picture>
+</p>
 
-OTTO watches your WhatsApp messages.
-When you make a commitment ("I'll send that Monday"), OTTO remembers.
-When you haven't followed through, OTTO asks — without judgment.
+# A commitment tracker that remembers for you.
 
-**"Manage the noise without falling into it."**
+OTTO keeps what you said you'd do and checks in when something slips, without judgment.
 
-## Install — ADHD friendly
+<br>
 
-**Where you're going:** OTTO running locally, ready to remember commitments.
-**How far:** about 5 minutes if nothing fights you.
-**Permission granted:** stop at any mile. Come back tomorrow. The code waits.
+<a href="#01-install"><img src="assets/readme/set-up-otto.svg" alt="Set up OTTO" height="64"></a>
 
----
+<sub>v5.2.0 · Needs Python 3.11 or newer. About five minutes.</sub>
 
-### Mile 1 of 5 — Grab the code
+<br>
+
+> [!WARNING]
+> **Your commitments are saved as plain text** on your computer. If you turn on WhatsApp, each message is also sent to Anthropic to be read. [More on privacy](#04-privacy)
+
+<br>
+
+| Go to | When you want to |
+|:---|:---|
+| **[01 Install](#01-install)** | Install it and add a commitment |
+| **[02 Commands](#02-commands)** | Learn the commands |
+| **[03 WhatsApp](#03-whatsapp)** | Connect WhatsApp |
+| **[04 Privacy](#04-privacy)** | Know where your data goes |
+| **[05 Reference](#05-reference)** | Read the design and the license |
+
+<img src="assets/readme/section-1.svg" alt="Section 1 of 5" width="100%" height="80">
+
+## 01 Install
+
+**1. Get the code**
 
 ```bash
 git clone https://github.com/JosephOIbrahim/OTTO.git
 cd OTTO/otto_v4
 ```
 
-Done when: your prompt ends in `otto_v4`.
+<br>
 
----
-
-### Mile 2 of 5 — Check Python (need 3.11 or newer)
+**2. Install it**
 
 ```bash
-python --version
+pip install -e .
 ```
 
-Done when: you see `Python 3.11.x` or higher.
-If older: install Python 3.11+ from python.org first. If that itself feels like a lot — stop here today. Come back when you're up for it.
+<br>
 
----
-
-### Mile 3 of 5 — Install OTTO and its dependencies (~30 seconds)
+**3. Add your first commitment**
 
 ```bash
-pip install -e ".[dev]"
-```
-
-Done when: the last line says `Successfully installed otto-...`
-
-If pip complains: run `python -m pip install --upgrade pip` and try again.
-
----
-
-### Mile 4 of 5 — Give OTTO your Claude API key (one time)
-
-Get a key at https://console.anthropic.com/settings/keys
-
-Then store it where OTTO will read it:
-
-```bash
-echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
-```
-
-(Paste your real key in place of `sk-ant-...`.)
-
-Done when: a file called `.env` exists in `otto_v4/` and has your key inside.
-
----
-
-### Mile 5 of 5 — First run
-
-```bash
+otto add "Send Sam the deck"
 otto list
 ```
 
-Done when: you see `No active commitments yet.`
+If you see it in the list, **you're done.** You don't need an API key for this. `pip` calls this version 5.0.0b1, which is expected.
 
-That empty list is the finish line. Everything is wired up.
+<br>
 
----
+**Stuck?** Stop at any step and come back tomorrow. Or [open an issue](https://github.com/JosephOIbrahim/OTTO/issues) with what you ran and what you saw.
 
-### If something didn't work
+<img src="assets/readme/section-2.svg" alt="Section 2 of 5" width="100%" height="80">
 
-That's fine. Two paths, your choice:
+## 02 Commands
 
-1. **Stop for today.** Come back tomorrow. None of this has rotted.
-2. **Open an issue** at https://github.com/JosephOIbrahim/OTTO/issues — paste what you ran and what you saw. No judgment, bugs happen.
+| Command | What it does |
+|:---|:---|
+| **`otto list`** | Shows what's active. Add `--due` for overdue or `--all` for everything |
+| **`otto add "text"`** | Adds a commitment |
+| **`otto done <id>`** | Marks it done |
+| **`otto park <id>`** | Sets it aside, guilt-free |
+| **`otto snooze <id> 4h`** | Brings it back later. Use `30m`, `4h` or `2d` |
+| **`otto nudge`** | Checks what needs a follow-up now |
+| **`otto energy`** | Tells OTTO how you're doing |
 
-## Commands
+<br>
 
-```
-otto list                 Show active commitments
-otto list --all           Show all including done/parked
-otto list --due           Show only overdue
-otto add "text"           Manually add a commitment
-otto done <id>            Mark commitment as done
-otto park <id>            Park a commitment (guilt-free)
-otto nudge                Run follow-up check now
-otto stats                Counts and follow-through stats
-otto metrics              Mode learning + plasticity visibility
-otto watch                Start WhatsApp webhook server
-otto nuke                 Delete ALL data. Fresh start.
-```
+**`otto nuke` deletes everything.** There is no undo.
 
-## Architecture
+<img src="assets/readme/section-3.svg" alt="Section 3 of 5" width="100%" height="80">
 
-### Core loop
+## 03 WhatsApp
 
-```mermaid
-flowchart LR
-    M[Message In<br/>WhatsApp]:::light --> D[Detect<br/>Opus 4.7]:::dark
-    D --> S[Store<br/>SQLite WAL]:::light
-    S --> SC[Schedule<br/>background thread]:::dark
-    SC --> N[Nudge<br/>SHA256 template]:::light
-    N --> CG{{Constitutional<br/>Gate}}:::dark
-    CG -->|allow| O[Output<br/>CLI / WhatsApp]:::light
-    CG -.->|suppress| Q[silence]:::light
+This part is for developers. It needs a WhatsApp Business app from Meta, a public web address, and a [Claude API key](https://console.anthropic.com/settings/keys).
 
-    classDef dark fill:#1e293b,stroke:#1e293b,color:#fde68a
-    classDef light fill:#fde68a,stroke:#1e293b,color:#1e293b
-```
-
-The **constitutional layer sits above all output.** Any nudge or action can be suppressed based on cognitive state — that is the product differentiator. OTTO can decide *not* to remind you.
-
-### Mode routing (NEXUS, 5-phase deterministic)
+<br>
 
 ```mermaid
-flowchart TB
-    SIG[PRISM Signals<br/>14 types, 9 pattern banks]:::dark --> R{{NEXUS Router<br/>ACTIVATE -> WEIGHT -> BOUND -> SELECT -> EXECUTE}}:::light
-    R --> EX[Executor<br/>commitment tracking]:::dark
-    R --> PR[Protector<br/>10% safety floor]:::dark
-    R --> RS[Restorer<br/>5% floor — rest/explore]:::dark
-    R --> DC[Decomposer<br/>5% floor — breakdown]:::dark
-    EX --> OUT[Mode Output]:::light
-    PR --> OUT
-    RS --> OUT
-    DC --> OUT
-    OUT --> CGM{{Constitutional Gate}}:::dark
-    CGM --> USR[User]:::light
-    USR -.->|outcome trail| LRN[UCB1 Learner<br/>+ plasticity]:::dark
-    LRN -.->|adjust weights| R
-
-    classDef dark fill:#1e293b,stroke:#1e293b,color:#fde68a
-    classDef light fill:#fde68a,stroke:#1e293b,color:#1e293b
+flowchart TD
+    accTitle: How OTTO follows up
+    accDescr: You send a message. OTTO finds the commitment and saves it. Later it checks whether a nudge would help, and you decide what to do.
+    A["You send<br/>a message"] --> B["Commitment<br/>found"]
+    B --> C["Saved"]
+    C --> D["Good time<br/>to nudge?"]
+    D --> E["You do it<br/>or park it"]
+    classDef default fill:#CFCFCF,stroke:#0A0A0A,stroke-width:1.5px,color:#0A0A0A
+    classDef software fill:#FF7759,stroke:#0A0A0A,stroke-width:2.5px,color:#0A0A0A
+    class B,C,D software
+    linkStyle default stroke:#808080,stroke-width:2px
 ```
 
-Same signals + same state = same routing. No randomness in control flow. UCB1 learning is contextual but **deterministic given the trail history** — application-level determinism per Patent P1.
+<sub>Orange is OTTO. Gray is you. OTTO can also decide to stay quiet.</sub>
 
-### LLM integration (Tier 1 — Opus 4.7 upgrade)
+<br>
 
-```mermaid
-flowchart LR
-    CFG[src/otto/model_config.py<br/>env-overridable<br/>TEMPERATURE = 0.0]:::dark
-
-    CFG --> OP[Opus 4.7<br/>DETECTOR_MODEL]:::light
-    CFG --> SN[Sonnet 4.6<br/>AGENT_MODEL]:::light
-    CFG --> HK[Haiku 4.5<br/>RESPONSE_GEN_MODEL]:::light
-
-    OP --> DET[detector.py<br/>commitment extraction<br/>prompt-cached system]:::dark
-    SN --> AG[otto_agent loop<br/>tool-use orchestration<br/>prompt-cached system + tools]:::dark
-    HK --> RG[response_gen.py<br/>optional rephrase<br/>gated by OTTO_LLM_RESPONSES]:::dark
-
-    classDef dark fill:#1e293b,stroke:#1e293b,color:#fde68a
-    classDef light fill:#fde68a,stroke:#1e293b,color:#1e293b
-```
-
-Every model surface is one env var away from rollback:
-
-```powershell
-$env:OTTO_DETECTOR_MODEL = "claude-sonnet-4-5-20250929"   # rollback example
-```
-
-## How It Works
-
-- **Input:** WhatsApp Cloud API webhooks via FastAPI (`watcher.py`)
-- **Detection:** Claude Opus 4.7 extracts commitments — nuance on "I'll try" vs "I will" drives confidence and nudge timing
-- **Storage:** SQLite WAL (`~/.otto/commitments.db`), shared connection pool (`db.py`), Fernet-encrypted sensitive fields (`crypto.py`)
-- **Follow-up:** Deterministic SHA256 template selection, 24h cooldown, zero LLM cost on the hot path
-- **Routing:** PRISM signals (regex banks) -> NEXUS 5-phase router -> 4 modes -> Constitutional Gate
-- **Learning:** UCB1 mode-weight learning with plasticity amplification during crisis (`learner.py`)
-- **Agent:** Same logic, different surface — tool-use loop with 10 MCP tools, pre-tool-use constitutional hooks
-- **Interface:** Click CLI + optional WhatsApp Cloud API outbound
-
-## Constitutional Principles (Immutable)
-
-1. **Safety First** — Protector has a 10% floor and can suppress any output
-2. **Don't Become Noise** — backs off when nudges aren't leading to completions
-3. **User Knows Best** — "Park it" is a first-class action, not failure
-4. **Rest Is Productive** — can grant permission to stop
-5. **One At A Time** — when overwhelmed, reduce to ONE choice
-6. **Dignity Always** — no clinical labels, no "ADHD mode"
-7. **Privacy Is Sovereignty** — all data local, no cloud sync
-
-## Tests
+**1.** Set these in your terminal. **OTTO doesn't read a `.env` file.**
 
 ```bash
-cd otto_v4
-python -m pytest tests/ -v -m "not integration"           # 589 core tests
-python -m pytest otto_agent/tests/ -v                     # 56 agent tests
-python -m pytest tests/ otto_agent/tests/ -v              # 645 total (needs ANTHROPIC_API_KEY for integration)
+export ANTHROPIC_API_KEY="your-key"
+export WHATSAPP_VERIFY_TOKEN="your-token"
+export WHATSAPP_APP_SECRET="your-secret"
+export OTTO_ENV=production
+export OTTO_DETECTOR_MODEL=claude-sonnet-4-6
 ```
 
-## License
+Keep the last line. The default model, Opus 4.7, rejects a setting that OTTO sends, so no commitments would be found.
 
-MIT
+**2.** Start the server:
+
+```bash
+otto watch --schedule
+```
+
+**3.** In your Meta app, point the webhook at `https://your-address/webhook/whatsapp`, use the same verify token, and subscribe to messages.
+
+<br>
+
+**Reminders show up in the terminal only.** Sending them through WhatsApp doesn't work yet, because OTTO has no phone number to send to.
+
+<img src="assets/readme/section-4.svg" alt="Section 4 of 5" width="100%" height="80">
+
+## 04 Privacy
+
+| What | Where it goes |
+|:---|:---|
+| **Your commitments** | `~/.otto/commitments.db` on your computer, not encrypted |
+| **WhatsApp messages** | To Anthropic, to look for a commitment |
+| **Commitments you type in** | Nowhere else, unless you add WhatsApp sending keys. Then reminder text goes to Meta |
+
+<br>
+
+There is no OTTO account and no cloud sync.
+
+<img src="assets/readme/section-5.svg" alt="Section 5 of 5" width="100%" height="80">
+
+## 05 Reference
+
+| Page | What it holds |
+|:---|:---|
+| **[Full guide](docs/guide.md)** | Diagrams, models, principles and tests |
+| **[Hardening plan](OTTO-HARDENING-BLUEPRINT.md)** | The security and reliability design |
+
+<br>
+
+### License
+
+[MIT](LICENSE).
